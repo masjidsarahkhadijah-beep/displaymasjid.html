@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Display Masjid Sarah Khadijah</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Roboto:wght@400;700&display=swap');
+        :root { --primary: #001f3f; --accent: #ffd700; }
+        body { margin: 0; padding: 0; background: #000; color: #fff; font-family: 'Roboto', sans-serif; overflow: hidden; display: flex; flex-direction: column; height: 100vh; }
+        .bg-overlay { position: fixed; inset: 0; background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.8)), url('https://i.postimg.cc/mgFcW0cV/Blue-and-White-Modern-Aesthetic-Islamic-Group-Project-Presentation.jpg'); background-size: cover; z-index: -1; }
+        header { height: 12vh; background: var(--primary); padding: 0 50px; display: flex; justify-content: space-between; align-items: center; border-bottom: 5px solid var(--accent); }
+        #jam { font-family: 'Oswald', sans-serif; font-size: 5.5rem; color: var(--accent); }
+        .m-name { font-family: 'Oswald'; font-size: 3rem; }
+        main { flex: 1; display: flex; flex-direction: row; gap: 25px; padding: 25px; overflow: hidden; }
+        .content-left { flex: 1.4; display: flex; justify-content: center; align-items: center; background: rgba(0,0,0,0.4); border-radius: 30px; border: 2px solid rgba(255,215,0,0.2); overflow: hidden; position: relative; }
+        #main-img, #main-video, #main-slide { width: 100%; height: 100%; object-fit: contain; display: none; position: absolute; top: 0; left: 0; border: none; }
+        .content-right { flex: 0.6; display: flex; flex-direction: column; gap: 20px; }
+        .qris-card { flex: 1.1; background: #fff; border-radius: 30px; border: 8px solid var(--accent); display: flex; align-items: center; justify-content: center; padding: 10px; }
+        .qris-card img { max-height: 90%; width: auto; }
+        .finance-card { flex: 0.9; background: rgba(0, 31, 63, 0.8); backdrop-filter: blur(15px); border-radius: 30px; border: 2px solid var(--accent); padding: 20px; text-align: center; display: flex; flex-direction: column; justify-content: center;}
+        .finance-title { font-family: 'Oswald'; color: var(--accent); font-size: 2.2rem; margin-bottom: 10px; border-bottom: 1px solid rgba(255,215,0,0.3); }
+        .footer-run { height: 8vh; background: #800000; display: flex; align-items: center; border-top: 3px solid var(--accent); }
+        #run-text { font-size: 3rem; font-weight: 700; color: #fff; }
+        .jadwal-bar { height: 20vh; background: #001529; display: flex; justify-content: space-around; align-items: center; }
+        .w-box { text-align: center; min-width: 15%; border-top: 4px solid var(--accent); padding-top: 10px;}
+        .n-sholat { color: var(--accent); font-size: 1.8rem; font-weight: 700; font-family: 'Oswald'; }
+        .j-sholat { font-size: 4.8rem; font-weight: 700; font-family: 'Oswald'; color: #fff; }
+        #fullscreen-mode { position: fixed; inset: 0; background: #000; z-index: 5000; display: none; justify-content: center; align-items: center; }
+        #fs-img { width: 100%; height: 100%; object-fit: contain; }
+        #sholat-overlay { position: fixed; inset: 0; background: #000; z-index: 9999; display: none; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+    </style>
+</head>
+<body>
+    <div id="sholat-overlay" onclick="tutupOverlayDarurat()">
+        <h1 id="ov-title" style="font-size: 6rem; color: var(--accent); margin: 0;">MENUJU IQOMAH</h1>
+        <div id="countdown-timer" style="font-size: 15rem; color: #fff; font-family: 'Oswald';">00:00</div>
+        <p id="ov-sub" style="font-size: 3rem; color: #aaa;">Luruskan Shaf & Matikan HP</p>
+    </div>
+
+    <div id="fullscreen-mode"><img id="fs-img" src=""></div>
+    <div id="ui-wrapper">
+        <div class="bg-overlay"></div>
+        <header>
+            <div style="display: flex; align-items: center; gap: 25px;">
+                <img id="logo-masjid" style="height: 80px; display:none;">
+                <h1 class="m-name">MASJID SARAH KHADIJAH</h1>
+            </div>
+            <div id="jam">00:00</div>
+        </header>
+        <main>
+            <div class="content-left">
+                <img id="main-img">
+                <video id="main-video" autoplay muted loop></video>
+                <iframe id="main-slide" allow="autoplay; fullscreen"></iframe>
+            </div>
+            <div class="content-right">
+                <div class="qris-card"><img id="qris-img" src="https://i.postimg.cc/mD7tNnFh/QRIS.jpg"></div>
+                <div class="finance-card">
+                    <div class="finance-title" id="c-jdl">INFO MASJID</div>
+                    <div id="c-isi" style="font-size: 2.8rem; font-weight:700;">Memuat...</div>
+                </div>
+            </div>
+        </main>
+        <div class="footer-run"><marquee id="run-text"></marquee></div>
+        <div class="jadwal-bar" id="j-part"></div>
+    </div>
+
+    <script>
+        const urlCSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRDtrZlXPvNA9-d0k2f6VQEdUC4FC35i5n1sm20md_3LKMTzIjJ00YQTLlti-ZE5E4mhsujBwJNfbA1/pub?gid=0&single=true&output=csv";
+        const tglIdulFitri = "2026-03-20"; 
+        const jamMulaiIdulFitri = "07:00"; 
+        
+        let visualData = [], financeData = [], jadwalS = {}, isOverlayActive = false;
+
+        async function loadData() {
+            try {
+                const res = await fetch(urlCSV + "&t=" + Date.now());
+                const text = await res.text();
+                const rows = text.split(/\r?\n/).filter(r => r.trim() !== "");
+                let tV = [], tF = [], runText = "";
+                for (let i = 1; i < rows.length; i++) {
+                    let cols = rows[i].split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.replace(/"/g, "").trim());
+                    if (cols.length >= 2) {
+                        let tpe = (cols[2] || "").toLowerCase();
+                        if (tpe.includes("logo")) { document.getElementById('logo-masjid').src = cols[1]; document.getElementById('logo-masjid').style.display='block'; }
+                        else if (tpe.includes("qris")) { document.getElementById('qris-img').src = cols[1]; }
+                        else if (tpe.includes("run")) { runText += cols[1] + "   •   "; }
+                        else if (cols[1].includes("http")) { tV.push({ jdl: cols[0], isi: cols[1], tipe: tpe }); }
+                        else { tF.push({ jdl: cols[0], isi: cols[1] }); }
+                    }
+                }
+                visualData = tV; financeData = tF;
+                document.getElementById('run-text').innerText = runText;
+            } catch (e) { console.log(e); }
+        }
+
+        async function jalankanSiklus() {
+            if (visualData.length === 0 && financeData.length === 0) { await new Promise(r => setTimeout(r, 3000)); jalankanSiklus(); return; }
+            let maxLoop = Math.max(visualData.length, financeData.length);
+            for (let i = 0; i < maxLoop; i++) {
+                if (isOverlayActive) { await new Promise(r => setTimeout(r, 2000)); i--; continue; }
+                if (visualData.length > 0) tampilkanVisual(visualData[i % visualData.length]);
+                if (financeData.length > 0) {
+                    let f = financeData[i % financeData.length];
+                    document.getElementById('c-jdl').innerText = f.jdl;
+                    document.getElementById('c-isi').innerText = f.isi;
+                }
+                await new Promise(r => setTimeout(r, 15000));
+            }
+            const imagesOnly = visualData.filter(d => !d.tipe.includes("vid") && !d.isi.includes("youtube"));
+            if (imagesOnly.length > 0 && !isOverlayActive) {
+                document.getElementById('fullscreen-mode').style.display = 'flex';
+                for (let imgData of imagesOnly) {
+                    if (isOverlayActive) break;
+                    document.getElementById('fs-img').src = imgData.isi;
+                    await new Promise(r => setTimeout(r, 15000));
+                }
+                document.getElementById('fullscreen-mode').style.display = 'none';
+            }
+            jalankanSiklus();
+        }
+
+        function tampilkanVisual(s) {
+            const img = document.getElementById('main-img'), sld = document.getElementById('main-slide'), vid = document.getElementById('main-video');
+            [img, sld, vid].forEach(el => el.style.display = 'none');
+            vid.pause();
+            if (s.isi.includes("youtube.com") || s.isi.includes("youtu.be")) {
+                let vidId = s.isi.split('v=')[1] || s.isi.split('/').pop();
+                sld.src = "https://www.youtube.com/embed/" + vidId + "?autoplay=1&mute=1&controls=0";
+                sld.style.display = 'block';
+            } else if (s.tipe.includes("vid")) {
+                vid.src = s.isi; vid.style.display = 'block'; vid.play();
+            } else {
+                img.src = s.isi; img.style.display = 'block';
+            }
+        }
+
+        function updateTime() {
+            const now = new Date();
+            const tglSekarang = now.getFullYear() + "-" + ("0" + (now.getMonth() + 1)).slice(-2) + "-" + ("0" + now.getDate()).slice(-2);
+            document.getElementById('jam').innerText = now.toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit', hour12:false});
+            
+            const hari = now.getDay(), mSkrg = (now.getHours() * 60) + now.getMinutes(), dSkrg = now.getSeconds();
+            let showOverlay = false, title = "", timerTxt = "", subTxt = "";
+
+            // 1. LOGIKA IDUL FITRI
+            if (tglSekarang === tglIdulFitri) {
+                const [hId, mId] = jamMulaiIdulFitri.split(':').map(Number);
+                const menitMulai = (hId * 60) + mId;
+                if (mSkrg >= menitMulai && mSkrg < (menitMulai + 15)) {
+                    showOverlay = true; title = "SHOLAT IDUL FITRI"; timerTxt = "SEDANG BERLANGSUNG"; subTxt = "Harap Matikan HP & Jaga Kekhusyukan";
+                } else if (mSkrg >= (menitMulai + 15) && mSkrg < (menitMulai + 20)) {
+                    showOverlay = true; title = "KHUTBAH IDUL FITRI"; timerTxt = "MOHON TENANG"; subTxt = "Mendengarkan Khutbah dengan Khidmat";
+                }
+            }
+
+            // 2. LOGIKA JADWAL REGULER (Fardhu & Jumat)
+            if (!showOverlay) {
+                for (let s in jadwalS) {
+                    const jamSplit = jadwalS[s].split(':');
+                    const ms = (parseInt(jamSplit[0]) * 60) + parseInt(jamSplit[1]);
+                    
+                    // A. Periode AZAN (3 Menit Sebelum Waktu Sholat/Iqomah)
+                    if (mSkrg >= (ms - 3) && mSkrg < ms) {
+                        showOverlay = true;
+                        title = "ADZAN " + s.toUpperCase();
+                        let m = (ms - 1) - mSkrg; let d = 59 - dSkrg;
+                        timerTxt = (m < 10 ? "0" : "") + m + ":" + (d < 10 ? "0" : "") + d;
+                        subTxt = "Waktu Sholat Telah Tiba";
+                    }
+                    
+                    // B. Periode IQOMAH (10 Menit Setelah Waktu Sholat)
+                    else if (mSkrg >= ms && mSkrg < (ms + 10)) {
+                        if (hari === 5 && s === "Dzuhur") {
+                            showOverlay = true; title = "KHUTBAH JUMAT"; timerTxt = "SHALAT JUMAT"; subTxt = "Mohon Tenang & Matikan HP";
+                        } else {
+                            showOverlay = true; title = "IQOMAH " + s.toUpperCase();
+                            let m = (ms + 9) - mSkrg; let d = 59 - dSkrg;
+                            timerTxt = (m < 10 ? "0" : "") + m + ":" + (d < 10 ? "0" : "") + d;
+                            subTxt = "Luruskan Shaf & Matikan HP";
+                        }
+                    }
+
+                    // C. Periode SEDANG SHOLAT (Setelah Iqomah selesai)
+                    else if (mSkrg >= (ms + 10) && mSkrg < (ms + 25)) {
+                        if (hari === 5 && s === "Dzuhur") {
+                            // Perpanjang durasi untuk Jumat (Khutbah + Sholat)
+                            if (mSkrg < (ms + 45)) { showOverlay = true; title = "SEDANG BERLANGSUNG"; timerTxt = "SHALAT JUMAT"; subTxt = "Mohon Tenang"; }
+                        } else {
+                            showOverlay = true; title = "SEDANG SHALAT"; timerTxt = "SHAF RAPAT"; subTxt = "Mohon Nonaktifkan Alat Komunikasi";
+                        }
+                    }
+                }
+            }
+
+            isOverlayActive = showOverlay;
+            document.getElementById('sholat-overlay').style.display = showOverlay ? 'flex' : 'none';
+            document.getElementById('ov-title').innerText = title;
+            document.getElementById('countdown-timer').innerText = timerTxt;
+            document.getElementById('ov-sub').innerText = subTxt;
+        }
+
+        function tutupOverlayDarurat() { document.getElementById('sholat-overlay').style.display = 'none'; isOverlayActive = false; }
+        
+        async function getJadwal() {
+            try {
+                const r = await fetch("https://api.aladhan.com/v1/timingsByCity?city=Batam&country=Indonesia&method=20");
+                const j = await r.json(); const t = j.data.timings;
+                jadwalS = { Subuh: t.Fajr, Dzuhur: t.Dhuhr, Ashar: t.Asr, Maghrib: t.Maghrib, Isya: t.Isha };
+                let h = ""; for (let n in jadwalS) h += `<div class="w-box"><div class="n-sholat">${n}</div><div class="j-sholat">${jadwalS[n]}</div></div>`;
+                document.getElementById('j-part').innerHTML = h;
+            } catch (e) {}
+        }
+
+        getJadwal(); 
+        loadData().then(() => jalankanSiklus());
+        setInterval(updateTime, 1000); 
+        setInterval(loadData, 300000);
+    </script>
+</body>
+</html>
